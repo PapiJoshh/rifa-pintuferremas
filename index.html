@@ -98,7 +98,7 @@ dialog::backdrop{background:rgba(2,31,71,.55)}
 const API = 'https://script.google.com/macros/s/AKfycbw6VE5X0eVN-R6Fp_JfutBoo9yejMOY9SJ5Snim6itNtjPwWFFjo8h2zqUILy1ZVE4/exec';
 const SITE = location.origin + location.pathname;
 let pin = ''; try { pin = localStorage.getItem('sorteo_pin') || ''; } catch (e) {}
-let rows = [], full = false, winners = [], origen = 'Tienda', q = '';
+let rows = [], full = false, winners = [], origen = 'Facebook', q = '';
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(3, '0');
@@ -119,11 +119,11 @@ async function post(body) {
 }
 
 function render() {
-  const tienda = rows.filter(r => r.origen !== 'Facebook').length, fb = rows.length - tienda;
-  const stats = `<div class="stats"><div class="stat"><small>Boletos</small><b>${rows.length}</b></div><div class="stat"><small>En tienda</small><b>${tienda}</b></div><div class="stat"><small>Facebook</small><b>${fb}</b></div></div>`;
+  const hoy = rows.filter(r => r.fecha && r.fecha.startsWith(new Date().toLocaleDateString('es-MX',{day:'2-digit',month:'2-digit'}))).length;
+  const stats = `<div class="stats"><div class="stat"><small>Boletos</small><b>${rows.length}</b></div><div class="stat"><small>Registrados hoy</small><b>${hoy}</b></div><div class="stat"><small>Premios</small><b>2</b></div></div>`;
   $('#caja').textContent = full ? 'Salir' : 'Soy de caja';
   if (!full) {
-    $('#app').innerHTML = stats + `<div class="pub"><b>¿Cómo participar?</b><ol style="text-align:left;margin:8px auto 0;max-width:30em;padding-left:1.2em;line-height:1.6"><li>Sigue la página de <strong>Pintuferremás</strong> en Facebook.</li><li>Dale <strong>like</strong> a la publicación del sorteo.</li><li><strong>Menciona a 2 amigos</strong> en los comentarios.</li><li>🛒 <strong>Bonus:</strong> por cada compra en tienda te regalamos un boleto extra.</li></ol></div>`;
+    $('#app').innerHTML = stats + `<div class="pub"><b>¿Cómo participar?</b><ol style="text-align:left;margin:8px auto 0;max-width:30em;padding-left:1.2em;line-height:1.6"><li>Sigue la página de <strong>Pintuferremás</strong> en Facebook.</li><li>Dale <strong>like</strong> a la publicación del sorteo.</li><li><strong>Menciona a 2 amigos</strong> en los comentarios.</li><li>Todos participan parejo: <strong>un boleto por persona</strong>.</li></ol></div>`;
     return;
   }
   let vend = ''; try { vend = localStorage.getItem('sorteo_quien') || ''; } catch (e) {}
@@ -131,15 +131,15 @@ function render() {
   $('#app').innerHTML = stats + `
   <form class="new" id="f">
     <h2>Nuevo boleto</h2>
-    <div class="seg"><button type="button" data-o="Tienda" class="${origen === 'Tienda' ? 'on' : ''}">🛒 Compra en tienda</button><button type="button" data-o="Facebook" class="${origen === 'Facebook' ? 'on' : ''}">💬 Comentario Facebook</button></div>
-    <label for="f-nom">Nombre completo</label><input id="f-nom" required autocomplete="off">
-    <label for="f-tel">Teléfono (10 dígitos)${origen === 'Facebook' ? ' · opcional' : ''}</label><input id="f-tel" inputmode="numeric" autocomplete="off">
+    <p class="note" style="margin-top:0">Revisa que siga la página, le haya dado like y mencione a 2 amigos.</p>
+    <label for="f-nom">Nombre (como aparece en Facebook)</label><input id="f-nom" required autocomplete="off">
+    <label for="f-tel">Teléfono (10 dígitos) · opcional</label><input id="f-tel" inputmode="numeric" autocomplete="off">
     <label for="f-quien">Registró</label><input id="f-quien" value="${esc(vend)}" placeholder="Tu nombre">
     <div class="err" id="f-err"></div>
     <div class="row"><button class="btn b-red">Registrar boleto</button></div>
   </form>
   <div class="list"><h2>Boletos registrados</h2><input id="q" placeholder="Buscar nombre, teléfono o folio" value="${esc(q)}">
-  ${list.slice(0, 200).map(r => `<div class="item"><span class="f ${winners.includes(r.n) ? 'w' : ''}">${pad(r.n)}</span><span class="who"><b>${esc(r.nombre)}</b><small>${r.origen === 'Facebook' ? '💬 Facebook' : '🛒 Tienda'}${r.tel ? ' · ' + esc(r.tel) : ''}${r.fecha ? ' · ' + esc(r.fecha) : ''}</small></span><span class="acts">${r.tel ? `<button class="btn b-wa" data-wa="${r.n}">WhatsApp</button>` : ''}<button class="btn b-ghost" data-del="${r.n}">✕</button></span></div>`).join('') || '<p class="note">Todavía no hay boletos.</p>'}
+  ${list.slice(0, 200).map(r => `<div class="item"><span class="f ${winners.includes(r.n) ? 'w' : ''}">${pad(r.n)}</span><span class="who"><b>${esc(r.nombre)}</b><small>${r.tel ? esc(r.tel) : 'Sin teléfono'}${r.fecha ? ' · ' + esc(r.fecha) : ''}${r.quien ? ' · ' + esc(r.quien) : ''}</small></span><span class="acts">${r.tel ? `<button class="btn b-wa" data-wa="${r.n}">WhatsApp</button>` : ''}<button class="btn b-ghost" data-del="${r.n}">✕</button></span></div>`).join('') || '<p class="note">Todavía no hay boletos.</p>'}
   </div>
   <div class="tools"><button class="btn b-red" id="t-draw">Sorteo en vivo</button><button class="btn b-ghost" id="t-ref">Actualizar</button></div>`;
 }
@@ -164,7 +164,9 @@ $('#app').addEventListener('submit', async e => {
   e.preventDefault();
   const d = {accion: 'registrar', origen, nombre: $('#f-nom').value.trim(), tel: $('#f-tel').value.replace(/\D/g, ''), quien: $('#f-quien').value.trim()};
   if (!d.nombre) { $('#f-err').textContent = 'Escribe el nombre.'; return; }
-  if ((origen === 'Tienda' || d.tel) && d.tel.length !== 10) { $('#f-err').textContent = 'El teléfono debe tener 10 dígitos.'; return; }
+  if (d.tel && d.tel.length !== 10) { $('#f-err').textContent = 'El teléfono debe tener 10 dígitos.'; return; }
+  const dup = rows.find(r => r.nombre.trim().toLowerCase() === d.nombre.toLowerCase() || (d.tel && r.tel === d.tel));
+  if (dup) { $('#f-err').textContent = 'Esa persona ya tiene el boleto ' + pad(dup.n) + '. Es uno por persona.'; return; }
   try { localStorage.setItem('sorteo_quien', d.quien); } catch (er) {}
   $('#f-err').textContent = 'Guardando…';
   try {
@@ -232,7 +234,7 @@ async function ticketBlob(n) {
 }
 async function sendWA(n) {
   const r = find(n);
-  const msg = `¡Hola ${r.nombre.split(' ')[0]}! 🎄 Gracias por tu compra. Este es tu boleto *${pad(n)}* del Sorteo Navideño Pintuferremás.\nPremios: hidrolavadora y rotomartillo Pretul.\nSorteo en vivo desde la tienda el sábado 13 de diciembre a las 12:00 pm.\nVerifica tu boleto: ${SITE}?b=${n}\n📲 Dudas: 321 100 6293 · 321 105 0701 · 321 108 1112\n¡Mucha suerte!`;
+  const msg = `¡Hola ${r.nombre.split(' ')[0]}! 🎄 Gracias por participar. Este es tu boleto *${pad(n)}* del Sorteo Navideño Pintuferremás.\nPremios: hidrolavadora y rotomartillo Pretul.\nSorteo en vivo desde la tienda el sábado 13 de diciembre a las 12:00 pm.\nVerifica tu boleto: ${SITE}?b=${n}\n📲 Dudas: 321 100 6293 · 321 105 0701 · 321 108 1112\n¡Mucha suerte!`;
   const blob = await ticketBlob(n), file = new File([blob], 'boleto-' + pad(n) + '.png', {type: 'image/png'});
   if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], text: msg}); return; } catch (e) { if (e.name === 'AbortError') return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
