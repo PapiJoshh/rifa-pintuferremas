@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sorteo Navideño Pintuferremás</title>
+<meta name="theme-color" content="#021F47">
+<link rel="icon" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#021F47;--red:#C8102E;--gold:#FFD23F;--green:#1E9E5A;--bg:#F4F6FA;--ink:#111827;--line:#D9DEE8;--mut:#5b6475}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{font:16px/1.45 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 14px) max(4vw,16px) 16px;display:flex;align-items:center;gap:12px}
+header img{height:46px}
+header h1{font:400 26px/1 Anton,sans-serif;color:var(--gold)}
+header p{font-size:12px;opacity:.85}
+header .sp{flex:1}
+.btn{border:0;border-radius:12px;padding:11px 14px;font:800 15px Inter,sans-serif;cursor:pointer;min-height:46px}
+.b-gold{background:var(--gold);color:var(--navy)}
+.b-red{background:var(--red);color:#fff}
+.b-navy{background:var(--navy);color:#fff}
+.b-ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.b-wa{background:#25D366;color:#fff}
+main{max-width:760px;margin:0 auto;padding:14px max(4vw,16px) 40px}
+.prizes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.prize{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.prize b{font:400 22px Anton,sans-serif;color:var(--red)}
+.prize span{display:block;font-weight:700;font-size:14px;color:var(--navy)}
+.when{background:var(--gold);color:var(--navy);border-radius:12px;padding:9px 12px;font-weight:800;font-size:14px;margin-bottom:12px;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat small{font-size:12px;color:var(--mut);font-weight:600}
+.stat b{display:block;font:400 30px/1.1 Anton,sans-serif;color:var(--navy)}
+.new{background:#fff;border:2px solid var(--navy);border-radius:16px;padding:14px;margin-bottom:14px}
+.new h2,.list h2{font:400 24px Anton,sans-serif;color:var(--navy);margin-bottom:6px}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px;color:#374151}
+input,select{width:100%;font:16px Inter,sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px;font:800 14px Inter;color:var(--navy);cursor:pointer}
+.seg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.row .btn{flex:1 1 130px}
+.err{color:var(--red);font-weight:700;font-size:14px;margin-top:8px;min-height:1em}
+.list{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.item{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.item .f{font:400 22px Anton,sans-serif;color:var(--red);white-space:nowrap}
+.item .who b{display:block;font-size:15px}
+.item .who small{color:var(--mut);font-size:13px}
+.item .acts{display:flex;gap:6px}
+.item .acts button{min-height:40px;padding:8px 10px;font-size:13px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tools .btn{flex:1 1 150px}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.pub{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+.pub b{font:400 48px Anton,sans-serif;color:var(--navy);display:block}
+.verify{background:#fff;border:2px solid var(--green);border-radius:16px;padding:16px;margin-bottom:14px;text-align:center}
+.verify b{font:400 44px Anton,sans-serif;color:var(--navy);display:block}
+dialog{border:0;border-radius:18px;padding:0;width:min(440px,94vw);margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(2,31,71,.55)}
+.dl{padding:18px}
+.dl h2{font:400 30px Anton,sans-serif;color:var(--navy);margin-bottom:8px}
+.info{background:var(--bg);border-radius:12px;padding:10px 12px;margin:6px 0;font-size:15px}
+.draw{font:400 96px/1 Anton,sans-serif;color:var(--red);text-align:center;margin:10px 0}
+#qrtmp{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Pintuferremás">
+  <div><h1>SORTEO NAVIDEÑO</h1><p>Pintuferremás · El Grullo · ¡Gratis!</p></div>
+  <div class="sp"></div>
+  <button class="btn b-gold" id="caja">Soy de caja</button>
+</header>
+<main>
+  <div id="verify"></div>
+  <div class="prizes">
+    <div class="prize"><b>1.er lugar</b><span>Hidrolavadora Truper 1500 PSI</span></div>
+    <div class="prize"><b>2.º lugar</b><span>Rotomartillo Truper 600 W</span></div>
+  </div>
+  <div class="when">Sorteo en vivo desde la tienda · sábado 13 de diciembre, 12:00 pm</div>
+  <div id="app"></div>
+  <p class="note" id="status">Cargando…</p>
+</main>
+<dialog id="dlg"><div class="dl" id="dlb"></div></dialog>
+<div id="qrtmp"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const API = 'https://script.google.com/macros/s/AKfycbw6VE5X0eVN-R6Fp_JfutBoo9yejMOY9SJ5Snim6itNtjPwWFFjo8h2zqUILy1ZVE4/exec';
+const SITE = location.origin + location.pathname;
+let pin = ''; try { pin = localStorage.getItem('sorteo_pin') || ''; } catch (e) {}
+let rows = [], full = false, winners = [], origen = 'Tienda', q = '';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(3, '0');
+const find = n => rows.find(r => r.n === n);
+
+async function load() {
+  if (API.startsWith('PEGAR')) { $('#status').textContent = 'Falta conectar la hoja de Google.'; render(); return; }
+  try {
+    const d = await (await fetch(API + '?pin=' + encodeURIComponent(pin) + '&t=' + Date.now())).json();
+    rows = (d.rows || []).sort((a, b) => b.n - a.n); full = !!d.full;
+    if (pin && !full) { pin = ''; try { localStorage.removeItem('sorteo_pin'); } catch (e) {} }
+    $('#status').textContent = 'Actualizado ' + new Date().toLocaleTimeString('es-MX', {hour: '2-digit', minute: '2-digit'});
+  } catch (e) { $('#status').textContent = 'Sin conexión. Reintentando…'; }
+  render();
+}
+async function post(body) {
+  return (await fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({...body, pin})})).json();
+}
+
+function render() {
+  const tienda = rows.filter(r => r.origen !== 'Facebook').length, fb = rows.length - tienda;
+  const stats = `<div class="stats"><div class="stat"><small>Boletos</small><b>${rows.length}</b></div><div class="stat"><small>En tienda</small><b>${tienda}</b></div><div class="stat"><small>Facebook</small><b>${fb}</b></div></div>`;
+  $('#caja').textContent = full ? 'Salir' : 'Soy de caja';
+  if (!full) {
+    $('#app').innerHTML = stats + `<div class="pub"><b>¿Cómo participar?</b><p>Sigue nuestra página de Facebook y comenta, o pide tu boleto <strong>gratis</strong> con tu compra en tienda.</p><p class="note">📍 Corregidora #5, Centro, El Grullo · 📲 321 100 6293</p></div>`;
+    return;
+  }
+  let vend = ''; try { vend = localStorage.getItem('sorteo_quien') || ''; } catch (e) {}
+  const list = rows.filter(r => !q || (r.nombre + ' ' + r.tel + ' ' + pad(r.n)).toLowerCase().includes(q));
+  $('#app').innerHTML = stats + `
+  <form class="new" id="f">
+    <h2>Nuevo boleto</h2>
+    <div class="seg"><button type="button" data-o="Tienda" class="${origen === 'Tienda' ? 'on' : ''}">🛒 Compra en tienda</button><button type="button" data-o="Facebook" class="${origen === 'Facebook' ? 'on' : ''}">💬 Comentario Facebook</button></div>
+    <label for="f-nom">Nombre completo</label><input id="f-nom" required autocomplete="off">
+    <label for="f-tel">Teléfono (10 dígitos)${origen === 'Facebook' ? ' · opcional' : ''}</label><input id="f-tel" inputmode="numeric" autocomplete="off">
+    <label for="f-quien">Registró</label><input id="f-quien" value="${esc(vend)}" placeholder="Tu nombre">
+    <div class="err" id="f-err"></div>
+    <div class="row"><button class="btn b-red">Registrar boleto</button></div>
+  </form>
+  <div class="list"><h2>Boletos registrados</h2><input id="q" placeholder="Buscar nombre, teléfono o folio" value="${esc(q)}">
+  ${list.slice(0, 200).map(r => `<div class="item"><span class="f ${winners.includes(r.n) ? 'w' : ''}">${pad(r.n)}</span><span class="who"><b>${esc(r.nombre)}</b><small>${r.origen === 'Facebook' ? '💬 Facebook' : '🛒 Tienda'}${r.tel ? ' · ' + esc(r.tel) : ''}${r.fecha ? ' · ' + esc(r.fecha) : ''}</small></span><span class="acts">${r.tel ? `<button class="btn b-wa" data-wa="${r.n}">WhatsApp</button>` : ''}<button class="btn b-ghost" data-del="${r.n}">✕</button></span></div>`).join('') || '<p class="note">Todavía no hay boletos.</p>'}
+  </div>
+  <div class="tools"><button class="btn b-red" id="t-draw">Sorteo en vivo</button><button class="btn b-ghost" id="t-ref">Actualizar</button></div>`;
+}
+
+function openDlg(h) { $('#dlb').innerHTML = h; $('#dlg').showModal(); }
+function closeDlg() { $('#dlg').close(); }
+
+$('#app').addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.o) { origen = t.dataset.o; render(); $('#f-nom').focus(); return; }
+  if (t.dataset.wa) return sendWA(+t.dataset.wa);
+  if (t.dataset.del) {
+    const n = +t.dataset.del;
+    openDlg(`<h2>Borrar ${pad(n)}</h2><div class="info">${esc(find(n).nombre)}</div><div class="row"><button class="btn b-ghost" data-x="close">Cancelar</button><button class="btn b-red" data-x="del" data-n="${n}">Sí, borrar</button></div>`);
+    return;
+  }
+  if (t.id === 't-ref') load();
+  if (t.id === 't-draw') { winners = []; openDlg(`<h2>Sorteo en vivo</h2><div class="info">Participan <b>${rows.length}</b> boletos.</div><div class="draw" id="d-num">—</div><div class="info" id="d-who">Primero: 🥇 hidrolavadora</div><div class="row"><button class="btn b-red" data-x="roll">Sacar ganador</button><button class="btn b-ghost" data-x="close">Cerrar</button></div>`); }
+});
+$('#app').addEventListener('input', e => { if (e.target.id === 'q') { q = e.target.value.toLowerCase().trim(); const pos = e.target.selectionStart; render(); const i = $('#q'); i.focus(); i.setSelectionRange(pos, pos); } });
+$('#app').addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = {accion: 'registrar', origen, nombre: $('#f-nom').value.trim(), tel: $('#f-tel').value.replace(/\D/g, ''), quien: $('#f-quien').value.trim()};
+  if (!d.nombre) { $('#f-err').textContent = 'Escribe el nombre.'; return; }
+  if ((origen === 'Tienda' || d.tel) && d.tel.length !== 10) { $('#f-err').textContent = 'El teléfono debe tener 10 dígitos.'; return; }
+  try { localStorage.setItem('sorteo_quien', d.quien); } catch (er) {}
+  $('#f-err').textContent = 'Guardando…';
+  try {
+    const r = await post(d);
+    if (!r.ok) { $('#f-err').textContent = 'No se pudo guardar (' + r.error + ').'; return; }
+    rows.unshift({n: r.n, nombre: d.nombre, tel: d.tel, origen, quien: d.quien, fecha: ''}); render();
+    openDlg(`<h2>Boleto ${pad(r.n)}</h2><div class="info"><b>${esc(d.nombre)}</b> ya está participando. 🎉</div><div class="row">${d.tel ? `<button class="btn b-wa" data-x="wa" data-n="${r.n}">Enviar boleto por WhatsApp</button>` : ''}<button class="btn b-ghost" data-x="close">Listo</button></div>`);
+  } catch (er) { $('#f-err').textContent = 'Sin conexión. Intenta de nuevo.'; }
+});
+
+$('#dlg').addEventListener('click', async e => {
+  const b = e.target.closest('[data-x]'); if (!b) { if (e.target === $('#dlg')) closeDlg(); return; }
+  const x = b.dataset.x, n = +b.dataset.n;
+  if (x === 'close') closeDlg();
+  if (x === 'wa') sendWA(n);
+  if (x === 'del') { const r = await post({accion: 'borrar', n}).catch(() => ({})); if (r.ok) { rows = rows.filter(z => z.n !== n); render(); } closeDlg(); }
+  if (x === 'pin') { pin = $('#p-in').value.trim(); await load(); if (full) { try { localStorage.setItem('sorteo_pin', pin); } catch (er) {} closeDlg(); } else $('#p-err').textContent = 'Clave incorrecta.'; }
+  if (x === 'roll') roll();
+});
+
+$('#caja').addEventListener('click', () => {
+  if (full) { pin = ''; full = false; try { localStorage.removeItem('sorteo_pin'); } catch (e) {} load(); return; }
+  openDlg(`<h2>Acceso de caja</h2><label for="p-in">Clave</label><input id="p-in" type="password" inputmode="numeric"><div class="err" id="p-err"></div><div class="row"><button class="btn b-ghost" data-x="close">Cancelar</button><button class="btn b-navy" data-x="pin">Entrar</button></div>`);
+});
+
+function roll() {
+  const done = new Set(winners.map(n => find(n).tel || find(n).nombre.toLowerCase()));
+  const pool = rows.filter(r => !winners.includes(r.n) && !done.has(r.tel || r.nombre.toLowerCase())).map(r => r.n);
+  if (!pool.length || winners.length >= 2) return;
+  const pick = pool[crypto.getRandomValues(new Uint32Array(1))[0] % pool.length];
+  let k = 0; const t = setInterval(() => {
+    $('#d-num').textContent = pad(pool[Math.floor(Math.random() * pool.length)]);
+    if (++k > 30) {
+      clearInterval(t); winners.push(pick); const r = find(pick);
+      $('#d-num').textContent = pad(pick);
+      $('#d-who').innerHTML = `<b>${winners.length === 1 ? '🥇 Hidrolavadora' : '🥈 Rotomartillo'}</b>: ${esc(r.nombre)}` + (winners.length === 1 ? '<br>Siguiente: 🥈 rotomartillo' : '<br>¡Felicidades a los ganadores!');
+    }
+  }, 70);
+}
+
+const logo = new Image(); logo.src = 'logo.png';
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); }
+async function ticketBlob(n) {
+  const r = find(n), W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'); await document.fonts.ready;
+  c.fillStyle = '#021F47'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#fff'; rr(c, 60, 60, W - 120, H - 120, 40);
+  c.fillStyle = '#021F47'; c.beginPath(); c.roundRect(60, 60, W - 120, 260, [40, 40, 0, 0]); c.fill();
+  if (logo.complete && logo.width) c.drawImage(logo, 100, 100, 330, 330 * logo.height / logo.width);
+  c.textAlign = 'right'; c.fillStyle = '#FFD23F'; c.font = '80px Anton'; c.fillText('SORTEO NAVIDEÑO', W - 100, 195);
+  c.fillStyle = '#fff'; c.font = '800 30px Inter'; c.fillText('BOLETO GRATIS · 2026', W - 100, 250);
+  c.textAlign = 'center'; c.fillStyle = '#5b6475'; c.font = '800 30px Inter'; c.fillText('TU BOLETO', W / 2, 400);
+  c.fillStyle = '#C8102E'; c.font = '260px Anton'; c.fillText(pad(n), W / 2, 640);
+  c.fillStyle = '#021F47'; c.font = '800 44px Inter'; c.fillText(r.nombre.slice(0, 32), W / 2, 720);
+  c.fillStyle = '#1E9E5A'; c.font = '800 30px Inter'; c.fillText('¡Gracias por tu preferencia! 🎄', W / 2, 772);
+  c.textAlign = 'left'; c.fillStyle = '#021F47'; c.font = '800 34px Inter';
+  c.fillText('1.º  Hidrolavadora Truper 1500 PSI', 120, 870); c.fillText('2.º  Rotomartillo Truper 600 W', 120, 925);
+  c.fillStyle = '#FFD23F'; rr(c, 110, 965, 560, 120, 18);
+  c.fillStyle = '#021F47'; c.font = '800 30px Inter'; c.fillText('Sorteo en vivo desde la tienda', 135, 1012); c.fillText('Sáb 13 de dic · 12:00 pm', 135, 1056);
+  const qd = $('#qrtmp'); qd.innerHTML = ''; new QRCode(qd, {text: SITE + '?b=' + n, width: 300, height: 300, correctLevel: QRCode.CorrectLevel.M});
+  const qc = qd.querySelector('canvas'); if (qc) c.drawImage(qc, 720, 900, 250, 250);
+  c.fillStyle = '#5b6475'; c.font = '600 22px Inter'; c.textAlign = 'center'; c.fillText('Escanea para verificar', 845, 1180);
+  c.textAlign = 'left'; c.fillStyle = '#374151'; c.font = '600 26px Inter'; c.fillText('📍 Corregidora #5, Centro, El Grullo · 📲 321 100 6293', 120, 1240);
+  return new Promise(res => cv.toBlob(res, 'image/png'));
+}
+async function sendWA(n) {
+  const r = find(n);
+  const msg = `¡Hola ${r.nombre.split(' ')[0]}! 🎄 Gracias por tu compra. Este es tu boleto *${pad(n)}* del Sorteo Navideño Pintuferremás.\nPremios: hidrolavadora y rotomartillo Truper.\nSorteo en vivo desde la tienda el sábado 13 de diciembre a las 12:00 pm.\nVerifica tu boleto: ${SITE}?b=${n}\n¡Mucha suerte!`;
+  const blob = await ticketBlob(n), file = new File([blob], 'boleto-' + pad(n) + '.png', {type: 'image/png'});
+  if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], text: msg}); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+  location.href = 'https://wa.me/52' + r.tel + '?text=' + encodeURIComponent(msg);
+}
+
+async function verify() {
+  const b = new URLSearchParams(location.search).get('b'); if (!b) return;
+  await load(); const r = find(+b);
+  $('#verify').innerHTML = r ? `<div class="verify"><small>BOLETO</small><b>${pad(+b)}</b>✅ Registrado a nombre de <strong>${esc(r.nombre)}</strong>. ¡Mucha suerte!</div>` : `<div class="verify" style="border-color:var(--red)">El boleto ${esc(pad(+b))} no está registrado.</div>`;
+}
+if (new URLSearchParams(location.search).get('b')) verify(); else load();
+setInterval(() => { if (!document.querySelector('#f-nom:focus,#q:focus')) load(); }, 30000);
+}
+</script>
+</body>
+</html>
