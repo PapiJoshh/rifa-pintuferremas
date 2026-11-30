@@ -123,7 +123,7 @@ function render() {
   const stats = `<div class="stats"><div class="stat"><small>Boletos</small><b>${rows.length}</b></div><div class="stat"><small>En tienda</small><b>${tienda}</b></div><div class="stat"><small>Facebook</small><b>${fb}</b></div></div>`;
   $('#caja').textContent = full ? 'Salir' : 'Soy de caja';
   if (!full) {
-    $('#app').innerHTML = stats + `<div class="pub"><b>¿Cómo participar?</b><p>Sigue nuestra página de Facebook y comenta, o pide tu boleto <strong>gratis</strong> con tu compra en tienda.</p></div>`;
+    $('#app').innerHTML = stats + `<div class="pub"><b>¿Cómo participar?</b><ol style="text-align:left;margin:8px auto 0;max-width:30em;padding-left:1.2em;line-height:1.6"><li>Sigue la página de <strong>Pintuferremás</strong> en Facebook.</li><li>Dale <strong>like</strong> a la publicación del sorteo.</li><li><strong>Menciona a 2 amigos</strong> en los comentarios.</li><li>🛒 <strong>Bonus:</strong> por cada compra en tienda te regalamos un boleto extra.</li></ol></div>`;
     return;
   }
   let vend = ''; try { vend = localStorage.getItem('sorteo_quien') || ''; } catch (e) {}
