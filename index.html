@@ -81,8 +81,8 @@ dialog::backdrop{background:rgba(2,31,71,.55)}
 <main>
   <div id="verify"></div>
   <div class="prizes">
-    <div class="prize"><b>1.er lugar</b><span>Hidrolavadora Truper 1500 PSI</span></div>
-    <div class="prize"><b>2.º lugar</b><span>Rotomartillo Truper 600 W</span></div>
+    <div class="prize"><b>1.er lugar</b><span>Hidrolavadora eléctrica Pretul 1,350 PSI</span></div>
+    <div class="prize"><b>2.º lugar</b><span>Rotomartillo Pretul 1/2" 550 W</span></div>
   </div>
   <div class="when">Sorteo en vivo desde la tienda · sábado 13 de diciembre, 12:00 pm</div>
   <div id="app"></div>
@@ -221,7 +221,7 @@ async function ticketBlob(n) {
   c.fillStyle = '#021F47'; c.font = '800 44px Inter'; c.fillText(r.nombre.slice(0, 32), W / 2, 720);
   c.fillStyle = '#1E9E5A'; c.font = '800 30px Inter'; c.fillText('¡Gracias por tu preferencia! 🎄', W / 2, 772);
   c.textAlign = 'left'; c.fillStyle = '#021F47'; c.font = '800 34px Inter';
-  c.fillText('1.º  Hidrolavadora Truper 1500 PSI', 120, 870); c.fillText('2.º  Rotomartillo Truper 600 W', 120, 925);
+  c.fillText('1.º  Hidrolavadora eléctrica Pretul 1,350 PSI', 120, 870); c.fillText('2.º  Rotomartillo Pretul 1/2" 550 W', 120, 925);
   c.fillStyle = '#FFD23F'; rr(c, 110, 965, 560, 120, 18);
   c.fillStyle = '#021F47'; c.font = '800 30px Inter'; c.fillText('Sorteo en vivo desde la tienda', 135, 1012); c.fillText('Sáb 13 de dic · 12:00 pm', 135, 1056);
   const qd = $('#qrtmp'); qd.innerHTML = ''; new QRCode(qd, {text: SITE + '?b=' + n, width: 300, height: 300, correctLevel: QRCode.CorrectLevel.M});
@@ -232,7 +232,7 @@ async function ticketBlob(n) {
 }
 async function sendWA(n) {
   const r = find(n);
-  const msg = `¡Hola ${r.nombre.split(' ')[0]}! 🎄 Gracias por tu compra. Este es tu boleto *${pad(n)}* del Sorteo Navideño Pintuferremás.\nPremios: hidrolavadora y rotomartillo Truper.\nSorteo en vivo desde la tienda el sábado 13 de diciembre a las 12:00 pm.\nVerifica tu boleto: ${SITE}?b=${n}\n📲 Dudas: 321 100 6293 · 321 105 0701 · 321 108 1112\n¡Mucha suerte!`;
+  const msg = `¡Hola ${r.nombre.split(' ')[0]}! 🎄 Gracias por tu compra. Este es tu boleto *${pad(n)}* del Sorteo Navideño Pintuferremás.\nPremios: hidrolavadora y rotomartillo Pretul.\nSorteo en vivo desde la tienda el sábado 13 de diciembre a las 12:00 pm.\nVerifica tu boleto: ${SITE}?b=${n}\n📲 Dudas: 321 100 6293 · 321 105 0701 · 321 108 1112\n¡Mucha suerte!`;
   const blob = await ticketBlob(n), file = new File([blob], 'boleto-' + pad(n) + '.png', {type: 'image/png'});
   if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], text: msg}); return; } catch (e) { if (e.name === 'AbortError') return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
