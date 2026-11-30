@@ -52,8 +52,14 @@ input,select{width:100%;font:16px Inter,sans-serif;padding:11px 12px;border:1.5p
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .tools .btn{flex:1 1 150px}
 .note{font-size:13px;color:var(--mut);margin-top:10px}
+.wa{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.wa h3{font:400 20px Anton,sans-serif;color:var(--navy);margin-bottom:8px}
+.wa .nums{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:600px){.wa .nums{grid-template-columns:repeat(3,1fr)}}
+.wa a{display:block;background:#25D366;color:#fff;text-decoration:none;font:800 16px Inter,sans-serif;padding:12px;border-radius:12px;white-space:nowrap}
+.wa p{font-size:13px;color:var(--mut);margin-top:8px}
 .pub{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
-.pub b{font:400 48px Anton,sans-serif;color:var(--navy);display:block}
+.pub b{font:400 28px Anton,sans-serif;color:var(--navy);display:block;margin-bottom:4px}
 .verify{background:#fff;border:2px solid var(--green);border-radius:16px;padding:16px;margin-bottom:14px;text-align:center}
 .verify b{font:400 44px Anton,sans-serif;color:var(--navy);display:block}
 dialog{border:0;border-radius:18px;padding:0;width:min(440px,94vw);margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -81,6 +87,7 @@ dialog::backdrop{background:rgba(2,31,71,.55)}
   <div class="when">Sorteo en vivo desde la tienda · sábado 13 de diciembre, 12:00 pm</div>
   <div id="app"></div>
   <p class="note" id="status">Cargando…</p>
+  <div class="wa"><h3>Escríbenos por WhatsApp</h3><div class="nums"><a href="https://wa.me/523211006293">📲 321 100 6293</a><a href="https://wa.me/523211050701">📲 321 105 0701</a><a href="https://wa.me/523211081112">📲 321 108 1112</a></div><p>📍 Corregidora #5, Centro, El Grullo</p></div>
 </main>
 <dialog id="dlg"><div class="dl" id="dlb"></div></dialog>
 <div id="qrtmp"></div>
@@ -116,7 +123,7 @@ function render() {
   const stats = `<div class="stats"><div class="stat"><small>Boletos</small><b>${rows.length}</b></div><div class="stat"><small>En tienda</small><b>${tienda}</b></div><div class="stat"><small>Facebook</small><b>${fb}</b></div></div>`;
   $('#caja').textContent = full ? 'Salir' : 'Soy de caja';
   if (!full) {
-    $('#app').innerHTML = stats + `<div class="pub"><b>¿Cómo participar?</b><p>Sigue nuestra página de Facebook y comenta, o pide tu boleto <strong>gratis</strong> con tu compra en tienda.</p><p class="note">📍 Corregidora #5, Centro, El Grullo · 📲 321 100 6293</p></div>`;
+    $('#app').innerHTML = stats + `<div class="pub"><b>¿Cómo participar?</b><p>Sigue nuestra página de Facebook y comenta, o pide tu boleto <strong>gratis</strong> con tu compra en tienda.</p></div>`;
     return;
   }
   let vend = ''; try { vend = localStorage.getItem('sorteo_quien') || ''; } catch (e) {}
@@ -220,12 +227,12 @@ async function ticketBlob(n) {
   const qd = $('#qrtmp'); qd.innerHTML = ''; new QRCode(qd, {text: SITE + '?b=' + n, width: 300, height: 300, correctLevel: QRCode.CorrectLevel.M});
   const qc = qd.querySelector('canvas'); if (qc) c.drawImage(qc, 720, 900, 250, 250);
   c.fillStyle = '#5b6475'; c.font = '600 22px Inter'; c.textAlign = 'center'; c.fillText('Escanea para verificar', 845, 1180);
-  c.textAlign = 'left'; c.fillStyle = '#374151'; c.font = '600 26px Inter'; c.fillText('📍 Corregidora #5, Centro, El Grullo · 📲 321 100 6293', 120, 1240);
+  c.textAlign = 'left'; c.fillStyle = '#374151'; c.font = '600 26px Inter'; c.fillText('📍 Corregidora #5, Centro, El Grullo', 120, 1222); c.fillText('📲 321 100 6293 · 321 105 0701 · 321 108 1112', 120, 1258);
   return new Promise(res => cv.toBlob(res, 'image/png'));
 }
 async function sendWA(n) {
   const r = find(n);
-  const msg = `¡Hola ${r.nombre.split(' ')[0]}! 🎄 Gracias por tu compra. Este es tu boleto *${pad(n)}* del Sorteo Navideño Pintuferremás.\nPremios: hidrolavadora y rotomartillo Truper.\nSorteo en vivo desde la tienda el sábado 13 de diciembre a las 12:00 pm.\nVerifica tu boleto: ${SITE}?b=${n}\n¡Mucha suerte!`;
+  const msg = `¡Hola ${r.nombre.split(' ')[0]}! 🎄 Gracias por tu compra. Este es tu boleto *${pad(n)}* del Sorteo Navideño Pintuferremás.\nPremios: hidrolavadora y rotomartillo Truper.\nSorteo en vivo desde la tienda el sábado 13 de diciembre a las 12:00 pm.\nVerifica tu boleto: ${SITE}?b=${n}\n📲 Dudas: 321 100 6293 · 321 105 0701 · 321 108 1112\n¡Mucha suerte!`;
   const blob = await ticketBlob(n), file = new File([blob], 'boleto-' + pad(n) + '.png', {type: 'image/png'});
   if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], text: msg}); return; } catch (e) { if (e.name === 'AbortError') return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
