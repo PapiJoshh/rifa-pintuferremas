@@ -1,0 +1,43 @@
+name: fotos-truper
+on:
+  push:
+    branches: [fotos-truper]
+permissions:
+  contents: write
+jobs:
+  bajar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar fotos del catálogo Truper
+        run: |
+          mkdir -p fotos html
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36"
+          for id in 8749 8750 8751 8752 8753 8754 8755; do
+            curl -sL -A "$UA" "https://www.truper.com/ficha_tecnica_pdf/views/ficha-print.php?id=$id" -o html/ficha-$id.html || true
+          done
+          for c in 48045 48046 48048 48049 48050 10440 102996 47186 47181 47182 46863 48513 46864 48794 28008 46316 46315 46319 46013 46012; do
+            curl -sL -A "$UA" "https://www.truper.com/ficha_merca/ficha-print.php?code=$c" -o html/merca-$c.html || true
+            curl -sL -A "$UA" "https://www.truper.com/catalogo/buscador.php?q=$c" -o html/busca-$c.html || true
+          done
+          grep -hoE '(https?:)?//[^"'"'"' )]+\.(jpg|jpeg|png|webp)|src="[^"]+\.(jpg|jpeg|png|webp)' html/* | sed 's/^src="//' | sort -u > html/imgs.txt || true
+          cat html/imgs.txt | head -100
+          while read u; do
+            case "$u" in //*) u="https:$u";; /*) u="https://www.truper.com$u";; http*) ;; *) u="https://www.truper.com/ficha_tecnica_pdf/views/$u";; esac
+            n=$(echo "$u" | sed 's#.*/##; s#[?].*##')
+            curl -sL -A "$UA" "$u" -o "fotos/$n" || true
+          done < html/imgs.txt
+          for c in 48045 48046 48048 48049 48050; do
+            for p in "https://www.truper.com/media/import/imagenes/$c.jpg" "https://www.truper.com/media/import/imagenes/$c-1.jpg" "https://www.truper.com/admin/images/ficha/$c.jpg"; do
+              curl -sfL -A "$UA" "$p" -o "fotos/try-$(echo $p | md5sum | cut -c1-6)-$c.jpg" || true
+            done
+          done
+          find fotos -size -3k -delete
+          ls -la fotos html | head -80
+      - name: Guardar
+        run: |
+          git config user.name "PapiJoshh"
+          git config user.email "113310232+PapiJoshh@users.noreply.github.com"
+          git add fotos html
+          git commit -m "Fotos del catálogo Truper" || echo nada
+          git push
