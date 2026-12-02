@@ -84,7 +84,7 @@ dialog::backdrop{background:rgba(2,31,71,.55)}
     <div class="prize"><b>1.er lugar</b><span>Hidrolavadora eléctrica Pretul 1,350 PSI</span></div>
     <div class="prize"><b>2.º lugar</b><span>Rotomartillo Pretul 1/2" 550 W</span></div>
   </div>
-  <div class="when">Sorteo en vivo desde la tienda · sábado 13 de diciembre, 12:00 pm</div>
+  <div class="when">Sorteo en vivo desde la tienda · sábado 12 de diciembre, 12:00 pm</div>
   <div id="app"></div>
   <p class="note" id="status">Cargando…</p>
   <div class="wa"><h3>Escríbenos por WhatsApp</h3><div class="nums"><a href="https://wa.me/523211006293">📲 321 100 6293</a><a href="https://wa.me/523211050701">📲 321 105 0701</a><a href="https://wa.me/523211081112">📲 321 108 1112</a></div><p>📍 Corregidora #5, Centro, El Grullo</p></div>
@@ -225,7 +225,7 @@ async function ticketBlob(n) {
   c.textAlign = 'left'; c.fillStyle = '#021F47'; c.font = '800 34px Inter';
   c.fillText('1.º  Hidrolavadora eléctrica Pretul 1,350 PSI', 120, 870); c.fillText('2.º  Rotomartillo Pretul 1/2" 550 W', 120, 925);
   c.fillStyle = '#FFD23F'; rr(c, 110, 965, 560, 120, 18);
-  c.fillStyle = '#021F47'; c.font = '800 30px Inter'; c.fillText('Sorteo en vivo desde la tienda', 135, 1012); c.fillText('Sáb 13 de dic · 12:00 pm', 135, 1056);
+  c.fillStyle = '#021F47'; c.font = '800 30px Inter'; c.fillText('Sorteo en vivo desde la tienda', 135, 1012); c.fillText('Sáb 12 de dic · 12:00 pm', 135, 1056);
   const qd = $('#qrtmp'); qd.innerHTML = ''; new QRCode(qd, {text: SITE + '?b=' + n, width: 300, height: 300, correctLevel: QRCode.CorrectLevel.M});
   const qc = qd.querySelector('canvas'); if (qc) c.drawImage(qc, 720, 900, 250, 250);
   c.fillStyle = '#5b6475'; c.font = '600 22px Inter'; c.textAlign = 'center'; c.fillText('Escanea para verificar', 845, 1180);
@@ -234,7 +234,7 @@ async function ticketBlob(n) {
 }
 async function sendWA(n) {
   const r = find(n);
-  const msg = `¡Hola ${r.nombre.split(' ')[0]}! 🎄 Gracias por participar. Este es tu boleto *${pad(n)}* del Sorteo Navideño Pintuferremás.\nPremios: hidrolavadora y rotomartillo Pretul.\nSorteo en vivo desde la tienda el sábado 13 de diciembre a las 12:00 pm.\nVerifica tu boleto: ${SITE}?b=${n}\n📲 Dudas: 321 100 6293 · 321 105 0701 · 321 108 1112\n¡Mucha suerte!`;
+  const msg = `¡Hola ${r.nombre.split(' ')[0]}! 🎄 Gracias por participar. Este es tu boleto *${pad(n)}* del Sorteo Navideño Pintuferremás.\nPremios: hidrolavadora y rotomartillo Pretul.\nSorteo en vivo desde la tienda el sábado 12 de diciembre a las 12:00 pm.\nVerifica tu boleto: ${SITE}?b=${n}\n📲 Dudas: 321 100 6293 · 321 105 0701 · 321 108 1112\n¡Mucha suerte!`;
   const blob = await ticketBlob(n), file = new File([blob], 'boleto-' + pad(n) + '.png', {type: 'image/png'});
   if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], text: msg}); return; } catch (e) { if (e.name === 'AbortError') return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
