@@ -1,0 +1,18 @@
+name: voz-j10
+on:
+  push:
+    branches: [voz-j10]
+permissions:
+  contents: write
+jobs:
+  bajar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p audio
+          curl -sfL "https://elevenlabsusercontent.com/database/workspace/7cc91162f99e46368f388fb6e342f190/content_generation/GCVWO0YMwpu0qIwBmBFU/R6Re3Aee2dHi6RiVi8d0/content.mp3?Expires=1796245200&KeyName=assets-cdn-key-1&Signature=4WHRm7unhFww-jtM8S6TXtJFmOE=" -o audio/voz-j10.mp3
+          ls -la audio
+          git config user.name "PapiJoshh"
+          git config user.email "113310232+PapiJoshh@users.noreply.github.com"
+          git add audio && git commit -m "Voz jueves 10" && git push
