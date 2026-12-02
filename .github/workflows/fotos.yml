@@ -1,0 +1,23 @@
+name: fotos-focos
+on:
+  push:
+    branches: [fotos-focos]
+permissions:
+  contents: write
+jobs:
+  bajar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p fotos
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36"
+          for k in LED-30GFX4 LED-40FX4 LED-60FX4 LED-75FX4 LED-125FBX4; do
+            for s in "" "+FC1" "+FC2" "+FC3"; do
+              curl -sfL -A "$UA" "https://www.truper.com/media/import/imagenes/$k$s.jpg" -o "fotos/$k$s.jpg" || rm -f "fotos/$k$s.jpg"
+            done
+          done
+          ls -la fotos
+          git config user.name "PapiJoshh"
+          git config user.email "113310232+PapiJoshh@users.noreply.github.com"
+          git add fotos && git commit -m "Fotos focos LED" && git push
