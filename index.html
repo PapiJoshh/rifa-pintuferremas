@@ -69,6 +69,23 @@ dialog::backdrop{background:rgba(2,31,71,.55)}
 .info{background:var(--bg);border-radius:12px;padding:10px 12px;margin:6px 0;font-size:15px}
 .draw{font:400 96px/1 Anton,sans-serif;color:var(--red);text-align:center;margin:10px 0}
 #qrtmp{position:absolute;left:-9999px}
+#rul{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 40%,#0b3a7a,#021F47 70%);display:none;flex-direction:column;align-items:center;justify-content:center;padding:14px;overflow:hidden;color:#fff}
+#rul.on{display:flex}
+#rul h2{font:400 clamp(30px,6vw,54px)/1 Anton,sans-serif;color:var(--gold);letter-spacing:.5px;text-align:center}
+#rul .sub{font-weight:700;opacity:.85;margin:4px 0 10px;text-align:center}
+#rul .wrap{position:relative;width:min(86vmin,620px);aspect-ratio:1}
+#rul canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 14px 30px rgba(0,0,0,.45))}
+#rul .ptr{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:22px solid transparent;border-right:22px solid transparent;border-top:44px solid var(--gold);filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));z-index:2}
+#rul .hub{position:absolute;left:50%;top:50%;width:20%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff;border:5px solid var(--gold);display:grid;place-items:center;overflow:hidden}
+#rul .hub img{width:82%}
+#rul .res{min-height:64px;margin:12px 0 8px;text-align:center;font:400 clamp(22px,4.5vw,40px)/1.1 Anton,sans-serif}
+#rul .res small{display:block;font:700 15px Inter,sans-serif;color:var(--gold);letter-spacing:.5px}
+#rul .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#rul .btn{min-width:170px;font-size:18px;padding:14px 22px}
+#rul .wins{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:6px}
+#rul .wins span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px}
+.cf{position:fixed;top:-20px;width:10px;height:16px;z-index:60;pointer-events:none;animation:cf linear forwards}
+@keyframes cf{to{transform:translateY(110vh) rotate(720deg)}}
 </style>
 </head>
 <body>
@@ -90,6 +107,7 @@ dialog::backdrop{background:rgba(2,31,71,.55)}
   <div class="wa"><h3>Escríbenos por WhatsApp</h3><div class="nums"><a href="https://wa.me/523211006293">📲 321 100 6293</a><a href="https://wa.me/523211050701">📲 321 105 0701</a><a href="https://wa.me/523211081112">📲 321 108 1112</a></div><p>📍 Corregidora #5, Centro, El Grullo</p></div>
 </main>
 <dialog id="dlg"><div class="dl" id="dlb"></div></dialog>
+<div id="rul"><h2>🎄 RULETA NAVIDEÑA 🎄</h2><div class="sub" id="r-sub"></div><div class="wins" id="r-wins"></div><div class="wrap"><div class="ptr"></div><canvas id="r-cv" width="1240" height="1240"></canvas><div class="hub"><img src="logo.png" alt=""></div></div><div class="res" id="r-res"></div><div class="row"><button class="btn b-red" id="r-spin">🎡 Girar</button><button class="btn b-ghost" id="r-close">Cerrar</button></div></div>
 <div id="qrtmp"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -157,7 +175,7 @@ $('#app').addEventListener('click', async e => {
     return;
   }
   if (t.id === 't-ref') load();
-  if (t.id === 't-draw') { winners = []; openDlg(`<h2>Sorteo en vivo</h2><div class="info">Participan <b>${rows.length}</b> boletos.</div><div class="draw" id="d-num">—</div><div class="info" id="d-who">Primero: 🥇 hidrolavadora</div><div class="row"><button class="btn b-red" data-x="roll">Sacar ganador</button><button class="btn b-ghost" data-x="close">Cerrar</button></div>`); }
+  if (t.id === 't-draw') openRuleta();
 });
 $('#app').addEventListener('input', e => { if (e.target.id === 'q') { q = e.target.value.toLowerCase().trim(); const pos = e.target.selectionStart; render(); const i = $('#q'); i.focus(); i.setSelectionRange(pos, pos); } });
 $('#app').addEventListener('submit', async e => {
@@ -192,20 +210,79 @@ $('#caja').addEventListener('click', () => {
   openDlg(`<h2>Acceso de caja</h2><label for="p-in">Clave</label><input id="p-in" type="password" inputmode="numeric"><div class="err" id="p-err"></div><div class="row"><button class="btn b-ghost" data-x="close">Cancelar</button><button class="btn b-navy" data-x="pin">Entrar</button></div>`);
 });
 
-function roll() {
+const PREMIOS = ['🥇 Hidrolavadora', '🥈 Rotomartillo'];
+const COLS = ['#C8102E', '#021F47', '#1E9E5A', '#E8A400'];
+let rAng = 0, spinning = false, actx;
+function pool() {
   const done = new Set(winners.map(n => find(n).tel || find(n).nombre.toLowerCase()));
-  const pool = rows.filter(r => !winners.includes(r.n) && !done.has(r.tel || r.nombre.toLowerCase())).map(r => r.n);
-  if (!pool.length || winners.length >= 2) return;
-  const pick = pool[crypto.getRandomValues(new Uint32Array(1))[0] % pool.length];
-  let k = 0; const t = setInterval(() => {
-    $('#d-num').textContent = pad(pool[Math.floor(Math.random() * pool.length)]);
-    if (++k > 30) {
-      clearInterval(t); winners.push(pick); const r = find(pick);
-      $('#d-num').textContent = pad(pick);
-      $('#d-who').innerHTML = `<b>${winners.length === 1 ? '🥇 Hidrolavadora' : '🥈 Rotomartillo'}</b>: ${esc(r.nombre)}` + (winners.length === 1 ? '<br>Siguiente: 🥈 rotomartillo' : '<br>¡Felicidades a los ganadores!');
-    }
-  }, 70);
+  return rows.filter(r => !winners.includes(r.n) && !done.has(r.tel || r.nombre.toLowerCase())).sort((a, b) => a.n - b.n);
 }
+function openRuleta() {
+  winners = []; rAng = 0; spinning = false;
+  $('#r-res').innerHTML = ''; $('#r-wins').innerHTML = '';
+  $('#rul').classList.add('on'); paintRuleta();
+}
+function paintRuleta() {
+  const p = pool(), c = $('#r-cv').getContext('2d'), W = 1240, R = 600, n = p.length;
+  $('#r-sub').textContent = winners.length >= 2 ? '¡Felicidades a los ganadores!' : `Participan ${n} boletos · Ahora: ${PREMIOS[winners.length]}`;
+  $('#r-spin').disabled = winners.length >= 2 || !n;
+  $('#r-spin').textContent = winners.length >= 2 ? '✅ Terminado' : `🎡 Girar por ${PREMIOS[winners.length].slice(3)}`;
+  c.clearRect(0, 0, W, W); c.save(); c.translate(W / 2, W / 2); c.rotate(rAng);
+  const seg = 2 * Math.PI / Math.max(n, 1), fs = Math.max(16, Math.min(38, 800 / Math.max(n, 1)));
+  p.forEach((r, i) => {
+    const a0 = -Math.PI / 2 + i * seg;
+    c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, R, a0, a0 + seg); c.closePath();
+    c.fillStyle = COLS[i % COLS.length] === COLS[0] && i === n - 1 && n % 4 === 1 ? COLS[1] : COLS[i % COLS.length]; c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 3; c.stroke();
+    c.save(); c.rotate(a0 + seg / 2); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillStyle = '#fff';
+    const name = r.nombre.split(/\s+/).slice(0, 2).join(' ');
+    c.font = `800 ${fs}px Inter, sans-serif`;
+    c.fillText(`${pad(r.n)}  ${name.length > 15 ? name.slice(0, 14) + '…' : name}`, R - 26, 0);
+    c.restore();
+  });
+  c.beginPath(); c.arc(0, 0, R, 0, 2 * Math.PI); c.lineWidth = 16; c.strokeStyle = '#FFD23F'; c.stroke();
+  for (let i = 0; i < 36; i++) { const a = i * Math.PI / 18; c.beginPath(); c.arc(Math.cos(a) * (R - 1), Math.sin(a) * (R - 1), 7, 0, 2 * Math.PI); c.fillStyle = i % 2 ? '#fff' : '#C8102E'; c.fill(); }
+  c.restore();
+}
+function tick() {
+  try { actx = actx || new AudioContext(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 1400; g.gain.setValueAtTime(.12, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + .05); o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + .06); } catch (e) {}
+}
+function fanfare() {
+  try { actx = actx || new AudioContext(); [523, 659, 784, 1047].forEach((f, i) => { const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * .13; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + .5); o.connect(g).connect(actx.destination); o.start(t); o.stop(t + .5); }); } catch (e) {}
+}
+function confetti() {
+  for (let i = 0; i < 120; i++) { const d = document.createElement('div'); d.className = 'cf'; d.style.left = Math.random() * 100 + 'vw'; d.style.background = COLS[i % 4] === '#021F47' ? '#fff' : COLS[i % 4]; d.style.animationDuration = 2 + Math.random() * 2.5 + 's'; d.style.animationDelay = Math.random() * .6 + 's'; document.body.appendChild(d); setTimeout(() => d.remove(), 5500); }
+}
+function roll() {
+  const p = pool(); if (spinning || !p.length || winners.length >= 2) return;
+  rAng = 0; paintRuleta();
+  spinning = true; $('#r-spin').disabled = true; $('#r-res').innerHTML = '';
+  const n = p.length, seg = 2 * Math.PI / n;
+  const idx = crypto.getRandomValues(new Uint32Array(1))[0] % n, pick = p[idx];
+  const jitter = (Math.random() - .5) * seg * .7;
+  const target = -(idx * seg + seg / 2) + jitter;
+  const start = rAng, base = start - (start % (2 * Math.PI));
+  let end = base + target; while (end < start + 2 * Math.PI * 7) end += 2 * Math.PI;
+  const dur = 7000 + Math.random() * 1500, t0 = performance.now();
+  let lastSeg = Math.floor(((-start) % (2 * Math.PI) + 2 * Math.PI) / seg);
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+    rAng = start + (end - start) * e; paintRuleta();
+    const s = Math.floor((((-rAng) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / seg);
+    if (s !== lastSeg) { lastSeg = s; tick(); }
+    if (k < 1) return requestAnimationFrame(step);
+    const prem = PREMIOS[winners.length]; winners.push(pick.n); spinning = false;
+    $('#r-res').innerHTML = `<small>${prem.toUpperCase()}</small>Boleto ${pad(pick.n)} · ${esc(pick.nombre)}`;
+    $('#r-wins').innerHTML = winners.map((w, i) => `<span>${PREMIOS[i]}: ${pad(w)} ${esc(find(w).nombre)}</span>`).join('');
+    fanfare(); confetti();
+    const nx = winners.length < 2;
+    $('#r-sub').textContent = nx ? `Siguiente: ${PREMIOS[winners.length]}` : '¡Felicidades a los ganadores!';
+    $('#r-spin').disabled = !nx; $('#r-spin').textContent = nx ? `🎡 Girar por ${PREMIOS[winners.length].slice(3)}` : '✅ Terminado';
+  };
+  requestAnimationFrame(step);
+}
+$('#r-spin').addEventListener('click', roll);
+$('#r-close').addEventListener('click', () => { if (!spinning) $('#rul').classList.remove('on'); });
 
 const logo = new Image(); logo.src = 'logo.png';
 function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); }
