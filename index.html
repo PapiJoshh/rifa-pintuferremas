@@ -129,7 +129,10 @@ async function load() {
     rows = (d.rows || []).sort((a, b) => b.n - a.n); full = !!d.full;
     if (pin && !full) { pin = ''; try { localStorage.removeItem('sorteo_pin'); } catch (e) {} }
     $('#status').textContent = 'Actualizado ' + new Date().toLocaleTimeString('es-MX', {hour: '2-digit', minute: '2-digit'});
-  } catch (e) { $('#status').textContent = 'Sin conexión. Reintentando…'; }
+  } catch (e) {
+    try { const d = await (await fetch('participantes.json?t=' + Date.now())).json(); if (!rows.length || !full) { rows = (d.rows || []).sort((a, b) => b.n - a.n); render(); } $('#status').textContent = ''; }
+    catch (e2) { $('#status').textContent = 'Sin conexión. Reintentando…'; }
+  }
   render();
 }
 async function post(body) {
